@@ -1,6 +1,6 @@
 [project]
 name = "technika11y-tron"
-version = "0.1.0a0"
+version = "0.2.0a0"
 description = "The Grid guardian — patrols observed network traffic against a sanctioned-flow policy and flags intrusions. Runtime companion to kitchen-microsegmenter."
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }

@@ -37,6 +37,9 @@ PYTHONPATH=src python3 -m tron.cli patrol examples/policy.json examples/observed
 | Trust-tier awareness (a lower zone reaching a higher one = intrusion) | ✅ works, tested |
 | Flags traffic from **undeclared zones** as `unknown-zone` — a blind spot, not a silent "unsanctioned" | ✅ works, tested |
 | `patrol` a batch of observed connections; exit 1 on any intrusion | ✅ works, tested |
+| **Protocol-aware**: `tcp/443` and `udp/443` are different sanctions, exactly as the firewall sees them (missing `proto` = `tcp` on both sides) | ✅ works, tested |
+| Agrees with `kitchen-microsegmenter` on what is sanctioned: an up-tier flow counts only as an **audited exception** (unaudited, it's a policy error the firewall never gets a rule for); policy protocols exactly as the microsegmenter accepts them (`tcp`, `udp` or omitted = `tcp`), observed protocols normalised (`TCP`/`null` → `tcp`) — contract-tested against a vendored microsegmenter policy | ✅ works, tested |
+| `--fail-on-blind`: also exit 1 on traffic from undeclared zones; unreadable input exits 2 | ✅ works, tested |
 | Live capture / NetFlow / pcap ingestion | ❌ not built — you supply the observed connections |
 
 ## Why it exists
@@ -52,9 +55,9 @@ PYTHONPATH=src python -m tron.cli patrol examples/policy.json examples/observed.
 ```
 
 ```
-  ok    boh->iot:1883  on the sanctioned list
-▲ ROGUE iot->pos:443  iot->pos climbs trust tiers and is not sanctioned — derezzed
- warn   pos->boh:8080  not on the sanctioned list
+  ok    boh->iot:1883/tcp  on the sanctioned list
+▲ ROGUE  iot->pos:443/tcp  iot->pos climbs trust tiers and is not sanctioned — derezzed
+ warn   pos->boh:8080/tcp  not on the sanctioned list
 patrol complete — 3 connections, 2 off-list, 1 intrusions
 ```
 

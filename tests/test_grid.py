@@ -21,11 +21,19 @@ class GridTests(unittest.TestCase):
         c = {"src_zone": "pos", "dst_zone": "boh", "port": 8080}
         self.assertEqual(classify(POLICY, c)["verdict"], "unsanctioned")
 
-    def test_sanctioned_uptier_is_not_intrusion(self):
+    def test_audited_uptier_is_not_intrusion(self):
+        pol = {"zones": {"iot": "iot", "pos": "pos"},
+               "flows": [{"src_zone": "iot", "dst_zone": "pos", "port": 443, "audited_exception": True}]}
+        c = {"src_zone": "iot", "dst_zone": "pos", "port": 443}
+        self.assertEqual(classify(pol, c)["verdict"], "sanctioned")
+
+    def test_listed_but_unaudited_uptier_is_still_intrusion(self):
+        # same rule as kitchen-microsegmenter: listing an up-tier flow isn't enough, it must be
+        # an audited exception — otherwise the firewall never gets a rule for it
         pol = {"zones": {"iot": "iot", "pos": "pos"},
                "flows": [{"src_zone": "iot", "dst_zone": "pos", "port": 443}]}
         c = {"src_zone": "iot", "dst_zone": "pos", "port": 443}
-        self.assertEqual(classify(pol, c)["verdict"], "sanctioned")
+        self.assertEqual(classify(pol, c)["verdict"], "intrusion")
 
     def test_undeclared_source_zone_is_unknown(self):
         c = {"src_zone": "ghost", "dst_zone": "pos", "port": 443}
